@@ -28,6 +28,13 @@
       "published": "2026-11-13",
       "since": "2026-11-13",
       "cost": "0.3040 ANT (gas: 0.000004 ETH)"
+    },
+    "photonomi": {
+      "address": "22cb7de97979cd587c44e41b9872304cde6f28e1fbad6de382bf82c22292be7b",
+      "sha256": "2162ff79cf062b2e76a3de8c19b906296e9f5e8d38ef9182f9d31d8c466e7f82",
+      "published": "2026-12-08",
+      "since": "2026-12-08",
+      "cost": "0.3966 ANT (gas: 0.000004 ETH)"
     }
   },
   "start": [
@@ -66,6 +73,12 @@
       "sha256": "83d6414b82e6f58cf114b34276edbe1cdcc7cb141bda64c03caf3150be43ef7f",
       "date": "2026-11-13",
       "cost": "0.2571 ANT (gas: 0.000004 ETH)"
+    },
+    {
+      "address": "f41d384a290daf259cf7d79d4da6b165dd7060950ca2e157e1114be25d19b72c",
+      "sha256": "9aee1835137e07c8a1f4eee275fd36bd3e5ea667ef6abef917bb6032811cc1e3",
+      "date": "2026-12-08",
+      "cost": "0.3616 ANT (gas: 0.000004 ETH)"
     }
   ],
   "removalsPointer": "f3e9e13cc573779fea17f23af503de2e5ae4d607ff4400875ddd0fadf11e7ae9",

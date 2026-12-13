@@ -33,6 +33,7 @@ const ICONS = {
   library: svg('<path d="M12 6.6C10 5.2 7.4 4.6 4.5 4.6v13c2.9 0 5.5.6 7.5 2 2-1.4 4.6-2 7.5-2v-13c-2.9 0-5.5.6-7.5 2zM12 6.6v13"/>'),
   colonysim: svg('<circle cx="5.5" cy="12" r="3"/><circle cx="12" cy="12" r="1.9"/><circle cx="18.3" cy="12" r="2.6"/><path d="M20 9.6l1.6-2.2"/>'),
   cinema: svg('<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M10.2 9.2v5.6l4.8-2.8z"/>'),
+  photonomi: svg('<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M20.5 16l-5-5-8.5 8"/>'),
   docs: svg('<path d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-10A.5.5 0 0 1 7 20zM14 3.5v4h4M9.8 12h5.4M9.8 15.5h5.4"/>'),
   default: svg('<circle cx="12" cy="12" r="3.2"/>'),
 };

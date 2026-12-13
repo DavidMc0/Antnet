@@ -17,6 +17,7 @@ sites/
   cinema/            Cinema: site.mjs, static/, src/player.js (bundled with the Autonomi client at build time)
   colonysim/         ColonySim: site.mjs, src/ (sim.ts, save.ts, render.ts, main.ts; TypeScript, bundled), static/ (style.css, Fredoka)
   download/          The Download Button: site.mjs, views/ (each view's markup), src/ (TypeScript), static/
+  photonomi/         Photonomi: site.mjs wraps the Photonomi repo's own Antnet build; static/antnet/ (placement of the shared pieces)
   removals.mjs       builds and records the Download Button's removal list (published by hand)
 ```
 
@@ -76,6 +77,14 @@ exactly as for mainnet; the fixtures build writes a test directory that maps the
   Its code is ported from github.com/DavidMc0/autonomirror. The design pass kept the look and worked on how the
   page behaves as an Antnet site: the download card has one job, with the Autonomi-app route folded away until the
   browser route fails; a removed file has its own plain state; the generator's embed code sits across the bottom.
+
+- **Photonomi** keeps its own look, and its code stays in its own repository (github.com/DavidMc0/Photonomi), which
+  also deploys to GitHub Pages. Nothing is ported: `site.mjs` runs `npm run build:antnet` in that checkout (next to this
+  repository, or `PHOTONOMI_DIR`), wraps `dist-antnet/` and declares `antnet/csp.txt` as the site's policy. Each page
+  gets the Start link above its header and the receipt at the end of `<main>`, placed by `static/antnet/photonomi.css`
+  with Photonomi's own colour variables, and a `photonomi-commit` meta tag naming the commit it was built from
+  (`-dirty`, with a warning, if the checkout has changes: commit before uploading). Change the app in that repository,
+  not here. Album links are `/a/#<address>.<key>`: nothing Antnet adds may read or rewrite the fragment.
 
 Fonts are bundled in each site's `static/fonts/`, with their licence files (SIL Open Font License). They are the
 Latin subsets from the Fontsource packages.

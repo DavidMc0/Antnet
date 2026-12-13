@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated": "2026-11-18T10:09:50Z",
+  "updated": "2026-12-09T00:12:23Z",
   "names": {
     "start": {
       "kind": "p",
@@ -26,6 +26,11 @@
       "kind": "i",
       "address": "161b69a001da9969df0b58ffce8a74635ccce06279e85ac66c0f9e373bbe48b6",
       "since": "2026-11-13"
+    },
+    "photonomi": {
+      "kind": "i",
+      "address": "22cb7de97979cd587c44e41b9872304cde6f28e1fbad6de382bf82c22292be7b",
+      "since": "2026-12-08"
     }
   }
 }

@@ -1,0 +1,40 @@
+/* Antnet's shared pieces in Photonomi's layout. Loaded after Photonomi's own stylesheet, and
+   built from its colour variables, so light, dark and the saved light/dark choice all apply. */
+
+.antnet-bar {
+  margin: 0 0 1.25rem;
+}
+.antnet-start {
+  color: var(--muted);
+  opacity: 1;
+}
+.antnet-start:hover,
+.antnet-start:focus-visible {
+  color: var(--accent);
+}
+
+.antnet-foot {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+.antnet-foot:has(> .antnet-receipt[hidden]) {
+  display: none;
+}
+.antnet-receipt {
+  color: var(--muted);
+  opacity: 1;
+}
+
+/* The builder's link to the demo album, under the description. */
+/* The description's gap above the card moves below this line. */
+.lede:has(+ .antnet-demo) {
+  margin-bottom: 0.75rem;
+}
+.antnet-demo {
+  margin: 0 0 1.5rem;
+  color: var(--muted);
+}
+.antnet-demo a {
+  font-weight: 600;
+}
