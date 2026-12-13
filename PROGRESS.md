@@ -1059,3 +1059,26 @@ The script is the table in DEMO.md section 12.14. Where each scene stands:
 **Next session:** the 0:55 player, then the two stills, then a dry run of the whole script. Also tick the done items in section 12.14's checklist: the fork's setting and links, publishing, and the button.
 
 **Starting the app again:** `cd C:\ant-ui; npm run tauri dev`. If port 47114 is taken, close any earlier copy of the app and check with `Get-NetTCPConnection -LocalPort 47114 -State Listen` (an error means it's free). Restarting Windows always clears it.
+
+## Cinema through the app, and the 0:55 test copy (2026-11-25; built, not uploaded)
+
+**Cinema now streams through the Autonomi app when it's opened there.** Before, it still used the browser's own client inside the app, so the 0:35 line ("streamed … through the app") wasn't true.
+- `sites/cinema/src/gateway.js`: on `*.antnet.localhost`, if `/_autonomi/local/status` says antd is connected, each copy is read with ranged GETs to `/_autonomi/local/stream/<address>` instead of `client.openFile`. ReadAhead and the media bridge are unchanged. A short or misplaced answer is an error, never wrong bytes.
+- No WebRTC connection is made on that path. `data-via` on the player says `app` or `browser`. The visit line says "Through the Autonomi app on this computer", and the meter says "from the Autonomi network, through the Autonomi app".
+- The hosted loader never asks for the gateway.
+
+**`?copy=4k30` plays a test copy alone:** the prepared 4K 30 fps file `289d3381…5a51` (`TEST_COPIES` in `sites/cinema/site.mjs`). It isn't in the menu or in Auto. The visit line names it.
+
+**Checked**
+- 238 unit tests (7 new, `tests/unit/cinema/gateway.test.ts`); Cinema's fixture end-to-end tests, plus a new one for `?copy=4k30`.
+- **The app path in installed Edge:** a test gateway (port 47124) and `tools/fake-antd.mjs` serving the real 607,951,519-byte file. It played at 3840×2160 from the start, then after seeks to 36 s and 300 s: past both records the browser failed on before. 222 MB came through the gateway.
+- `tools/fake-antd.mjs` now streams ranges from disk instead of reading the whole file per request.
+
+**Found: the browser now reaches records 11 and 70.**
+- **Same page, browser path:** the fixture loader, mainnet over WebRTC, in Edge. `?copy=4k30` played past 38 s (where it used to stop for good) and on to 282 s, with 84 s ready ahead, so past record 70 too.
+- **`tools/record-scan.mjs` on all three 4K files:**
+  - `289d3381`: 148 of 149, record 100 no answer in 90 s. Record 100 is the one that came and went before: it failed on 17 Nov and arrived on 19 Nov.
+  - `7cc0b916` and `32e07381`: every record. Many were slow (10–41 s).
+- **So the 0:55 scene ("stops in the browser, plays through the app") can't be shown live today.** The 19 November measurement still stands as a measurement.
+
+**Not done:** Cinema v6 isn't uploaded. `node sites/build.mjs` says Cinema changed. Then `ant file upload publish/sites/cinema.tar --public`, `node sites/build.mjs record cinema <address>`, and deploy the loader for `names.json`.

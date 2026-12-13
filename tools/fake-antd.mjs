@@ -3,7 +3,7 @@
 // Usage: node tools/fake-antd.mjs public/_autonomi/fixtures 47199
 //   then: antnet-gateway --loader dist-local --antd http://127.0.0.1:47199
 import { createServer } from "node:http";
-import { readFileSync, existsSync } from "node:fs";
+import { createReadStream, existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 const [dir, port] = process.argv.slice(2);
@@ -26,20 +26,21 @@ createServer((req, res) => {
   if ((m = /^\/v1\/data\/public\/([0-9a-f]{64})\/stream$/.exec(req.url))) {
     const f = join(dir, `${m[1]}.tar`);
     if (!existsSync(f)) return (res.statusCode = 404), res.end("not found");
-    const data = readFileSync(f);
+    // Read from disk as asked, so a large file (a test film) is never held whole in memory.
+    const size = statSync(f).size;
     res.setHeader("content-type", "application/octet-stream");
     res.setHeader("accept-ranges", "bytes");
     const r = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range ?? "");
     if (r) {
       const a = Number(r[1]);
-      const b = r[2] ? Number(r[2]) : data.length - 1;
+      const b = Math.min(r[2] ? Number(r[2]) : size - 1, size - 1);
       res.statusCode = 206;
-      res.setHeader("content-range", `bytes ${a}-${b}/${data.length}`);
+      res.setHeader("content-range", `bytes ${a}-${b}/${size}`);
       res.setHeader("content-length", b - a + 1);
-      return res.end(data.subarray(a, b + 1));
+      return createReadStream(f, { start: a, end: b }).pipe(res);
     }
-    res.setHeader("content-length", data.length);
-    return res.end(data);
+    res.setHeader("content-length", size);
+    return createReadStream(f).pipe(res);
   }
   res.statusCode = 404;
   res.end("no route");

@@ -9,6 +9,14 @@
 // changes copy itself (see "Quality" below); the page's quality menu can fix one instead. With
 // one copy listed, it simply plays that.
 //
+// Opened from the Autonomi app's local loader (*.antnet.localhost) while the app's antd is
+// connected, the film comes through the app instead (gateway.js): the same blocks, read by
+// antd rather than by a client in the page. data-via on [data-player] says which: "app" or
+// "browser".
+//
+// A test copy, one the page doesn't offer, plays alone with ?copy=<its id> (data-test-copies):
+// the 4K 30 fps copy whose records browsers can't fetch, for the video (DEMO.md 12.14, 0:55).
+//
 // States, on [data-player]'s data-state:
 //   preparing  connecting and opening the film; the poster and play button show
 //   waiting    play was pressed before the film was open; it starts as soon as it is
@@ -17,6 +25,7 @@
 //   trouble    something failed; says what, with "Try again"
 
 import { AutonomiClient } from "@withautonomi/ant-browser-sdk";
+import { gatewayReader, gatewayReady } from "./gateway.js";
 import { findMoov, keyframeOffset, mediaEnd, parseMoov } from "./mp4index.js";
 import { HEAD_BLOCKS, ReadAhead } from "./readahead.js";
 
@@ -139,6 +148,9 @@ function start(root) {
   let copies = JSON.parse(root.dataset.films);
   const forced = copies.find((c) => c.label === stored("cinemaQuality"));
   if (forced) copies = [forced];
+  const asked = new URLSearchParams(location.search).get("copy");
+  const testCopy = asked ? JSON.parse(root.dataset.testCopies ?? "[]").find((c) => c.id === asked) : null;
+  if (testCopy) copies = [testCopy];
   for (const c of copies) Object.assign(c, { reader: null, opening: null, stream: null, index: null, tail: null, decode: null, spans: [], streamed: 0 });
   const smallest = copies.at(-1);
   const bitrate = (c) => (c.bytes * 8) / c.seconds;
@@ -185,6 +197,8 @@ function start(root) {
   const troubleText = root.querySelector("[data-trouble-text]");
 
   let client = null;
+  /** Whether the film comes through the Autonomi app (gateway.js); null until asked. */
+  let viaApp = null;
   /** The copy playing (or about to). */
   let current = null;
   let wantPlay = false;
@@ -226,7 +240,8 @@ function start(root) {
   // needed. A copy not playing keeps only its first block, which holds the MP4's index, so a
   // switch to it starts quickly.
   function open(copy) {
-    copy.opening ??= client.openFile(copy.address).then((reader) => {
+    const reading = viaApp ? Promise.resolve(gatewayReader(copy.address, copy.bytes)) : client.openFile(copy.address);
+    copy.opening ??= reading.then((reader) => {
       copy.reader = throttled(reader);
       // Opened after playback started: get it ready for a switch now.
       if (started && copy !== current) standby(copy);
@@ -526,8 +541,11 @@ function start(root) {
   // ---- This visit's numbers ---------------------------------------------------------------
   function showVisit() {
     const parts = [];
+    if (testCopy) parts.push(`Test copy: ${testCopy.note}`);
+    if (viaApp) parts.push("Through the Autonomi app on this computer");
     if (timings.connect !== undefined) parts.push(`Connected in ${seconds(timings.connect)}`);
-    if (timings.open !== undefined) parts.push(`video found in ${seconds(timings.open)}`);
+    // Through the app, nothing is fetched to open the film, so there is no time to show.
+    if (timings.open !== undefined && !viaApp) parts.push(`video found in ${seconds(timings.open)}`);
     if (timings.first !== undefined) {
       parts.push(timings.first < 100 ? "first frame at once after play" : `first frame ${seconds(timings.first)} after play`);
     }
@@ -549,7 +567,13 @@ function start(root) {
   async function prepare() {
     trouble.hidden = true;
     setState(wantPlay ? "waiting" : "preparing");
-    if (typeof RTCPeerConnection === "undefined") {
+    if (viaApp === null) {
+      viaApp = await gatewayReady();
+      root.setAttribute("data-via", viaApp ? "app" : "browser");
+      if (viaApp) root.querySelector(".meter-of").textContent = "from the Autonomi network, through the Autonomi app";
+      showVisit();
+    }
+    if (!viaApp && typeof RTCPeerConnection === "undefined") {
       return fail("This browser can't play the video", "It can't make the direct connections that reach the Autonomi network. Try another browser.");
     }
     if (!("serviceWorker" in navigator)) {
@@ -557,7 +581,7 @@ function start(root) {
     }
     try {
       let t = performance.now();
-      if (!client) {
+      if (!client && !viaApp) {
         say("Connecting to Autonomi…");
         client = await AutonomiClient.connect();
         timings.connect = performance.now() - t;
@@ -590,10 +614,12 @@ function start(root) {
       current = null;
       for (const c of copies) Object.assign(c, { opening: null, reader: null, index: null, tail: null, stream: (c.stream?.close(), null) });
       fail(
-        client ? "The video couldn't be found just now" : "Couldn't reach the Autonomi network",
-        client
-          ? `The network didn't return the video's first pieces. (${reason(e)})`
-          : `Some networks block the direct connections this needs. Try again, or try another network. (${reason(e)})`,
+        client || viaApp ? "The video couldn't be found just now" : "Couldn't reach the Autonomi network",
+        viaApp
+          ? `The Autonomi app didn't return the video's first pieces. (${reason(e)})`
+          : client
+            ? `The network didn't return the video's first pieces. (${reason(e)})`
+            : `Some networks block the direct connections this needs. Try again, or try another network. (${reason(e)})`,
       );
     }
   }

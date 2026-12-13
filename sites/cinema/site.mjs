@@ -53,6 +53,31 @@ const COPIES = [
   { label: "720p", prose: "720p", file: "big-buck-bunny-720p.mp4", width: 1280, height: 720, fps: 30, codec: "avc1.640028", peak: 1.7, credit: "The 720p copy was re-encoded from it." },
 ];
 
+/**
+ * Copies the page doesn't offer, played alone with ?copy=<id> and never by Auto. The first is
+ * the prepared 4K 30 fps upload (PROGRESS.md, "Cinema in 4K"): records 11 and 70 of it can't be
+ * fetched by browsers, but arrive through the Autonomi app (docs/measurements/2026-11-19-gateway.md).
+ * In a browser it stops for good at about 38 s; through the app it plays on. For the video
+ * (DEMO.md 12.14, 0:55).
+ */
+const TEST_COPIES = [
+  {
+    id: "4k30",
+    label: "4K 30 fps",
+    note: "4K at 30 frames a second (289d…5a51), with parts browsers can't fetch",
+    address: "289d33813926d03993357676ea3a34ddca35540be40090498120985f585d5a51",
+    bytes: 607951519,
+    type: "video/mp4",
+    file: "big-buck-bunny-2160p30.mp4",
+    seconds: 634.6,
+    width: 3840,
+    height: 2160,
+    fps: 30,
+    codec: "avc1.640033",
+    peak: 16.5,
+  },
+];
+
 const NUMBERS = ["", "one", "two", "three", "four", "five"];
 const andList = (items) => (items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`);
 
@@ -190,7 +215,8 @@ ${ctx.headTags}
   <!-- The screen. player.js connects and opens the film as soon as the page loads, behind the
        poster, so pressing play starts it quickly. The film's details are here, not in the script. -->
   <div class="screen" data-player data-state="preparing"
-       data-films="${ctx.esc(JSON.stringify(playerFilms))}">
+       data-films="${ctx.esc(JSON.stringify(playerFilms))}"
+       data-test-copies="${ctx.esc(JSON.stringify(TEST_COPIES))}">
     <div class="frame">
       <video class="film" playsinline preload="metadata" poster="/poster.webp" aria-label="${ctx.esc(FILM.title)}"></video>
       <button class="play" type="button" data-play aria-label="Play ${ctx.esc(FILM.title)}">${PLAY}</button>

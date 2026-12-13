@@ -83,3 +83,16 @@ test("the quality menu offers Auto and each copy of the film", async ({ page }) 
   await page.reload();
   await expect(page.locator("[data-quality-pick]")).toHaveValue(films.at(-1)!.label);
 });
+
+test("?copy=4k30 plays the test copy alone, and says which copy and which path", async ({ page, browserName }) => {
+  test.skip(browserName === "webkit", "Playwright's Windows WebKit has no WebRTC, so Cinema says it can't play there");
+  await openName(page, "cinema", "[data-player]", "/?copy=4k30");
+  const player = page.locator("[data-player]");
+  // This loader has no Autonomi app behind it, so the film would come over the browser's own client.
+  await expect(player).toHaveAttribute("data-via", "browser");
+  await expect(page.locator("[data-visit]")).toContainText("Test copy: 4K at 30 frames a second (289d…5a51)");
+  await expect(page.locator("[data-quality-menu]")).toBeHidden();
+  // An unknown copy is ignored: the page plays as usual.
+  await openName(page, "cinema", "[data-player]", "/?copy=nonsense");
+  await expect(page.locator("[data-visit]")).not.toContainText("Test copy");
+});
