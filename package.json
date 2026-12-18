@@ -23,7 +23,7 @@
     "probe": "node tools/probe.mjs"
   },
   "dependencies": {
-    "@withautonomi/ant-browser-sdk": "0.1.5"
+    "@withautonomi/ant-browser-sdk": "0.2.0"
   },
   "devDependencies": {
     "@playwright/test": "1.65.0",
